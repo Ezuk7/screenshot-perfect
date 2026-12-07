@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Storefront architecture
+- Keep the storefront mobile-only in a centered max-width container; desktop must use the same single-column layout.
+- Keep bundle pricing, cart calculations and local-midnight countdown in `src/lib/store.ts` with rule tests beside existing tests.
+- Keep cart selection in React state until a checkout provider is connected; do not pretend to process payment or save email subscriptions.
+- Use uploaded CDN photo pointers without generated recoloring; color-specific switching requires an actual matching product photo.
+- Use Radix accordions and dialogs for animated, keyboard-accessible details and bottom drawers.
