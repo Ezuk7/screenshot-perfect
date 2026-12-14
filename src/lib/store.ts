@@ -21,3 +21,6 @@ export function addCartItem(items: CartItem[], color: Color, bundle: Bundle): Ca
   return [...items, { color, bundleCount: bundle.count, quantity: 1, price: bundle.price }];
 }
 export const cartTotal = (items: CartItem[]) => items.reduce((total, item) => total + item.price * item.quantity, 0);
+
+// Stripe Payment Link shoppers are sent to at checkout. Leave empty until the link is provided.
+export const STRIPE_CHECKOUT_URL = '';
