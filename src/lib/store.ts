@@ -4,7 +4,17 @@ export const bundles = [
   { count: 3, name: '3 Hats', subtitle: 'Host the whole crew', price: 259, compare: 387, save: 128, tag: 'Best value' },
 ] as const;
 export type Bundle = typeof bundles[number];
-export type Color = 'Silver' | 'Brass';
+// Bowl colors. `swatch` is the CSS background of the color circle.
+export const colors = [
+  { name: 'Pure White', swatch: '#FFFFFF' },
+  { name: 'Brown with Spots', swatch: 'radial-gradient(circle at 30% 30%, #F3E6D3 0 3px, transparent 3.5px), radial-gradient(circle at 68% 62%, #F3E6D3 0 3px, transparent 3.5px), radial-gradient(circle at 40% 75%, #F3E6D3 0 2px, transparent 2.5px), #7A4B2A' },
+  { name: 'Pure Blue', swatch: '#2F6FB5' },
+  { name: 'Blue with Spots', swatch: 'radial-gradient(circle at 30% 30%, #FFFFFF 0 3px, transparent 3.5px), radial-gradient(circle at 68% 62%, #FFFFFF 0 3px, transparent 3.5px), radial-gradient(circle at 40% 75%, #FFFFFF 0 2px, transparent 2.5px), #2F6FB5' },
+  { name: 'Pink with Spots', swatch: 'radial-gradient(circle at 30% 30%, #FFFFFF 0 3px, transparent 3.5px), radial-gradient(circle at 68% 62%, #FFFFFF 0 3px, transparent 3.5px), radial-gradient(circle at 40% 75%, #FFFFFF 0 2px, transparent 2.5px), #E58FB1' },
+  { name: 'Pure Brown', swatch: '#7A4B2A' },
+  { name: 'Pure Pink', swatch: '#E58FB1' },
+] as const;
+export type Color = typeof colors[number]['name'];
 export type CartItem = { color: Color; bundleCount: number; quantity: number; price: number };
 export const money = (value: number) => `$${value.toFixed(2)}`;
 export function secondsToMidnight(now: Date): number {

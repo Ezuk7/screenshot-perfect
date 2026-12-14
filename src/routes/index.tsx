@@ -8,7 +8,7 @@ import family from '../assets/family-spread.webp.asset.json';
 import dip from '../assets/dip-and-share.webp.asset.json';
 import gathering from '../assets/gather-round.webp.asset.json';
 import centerpiece from '../assets/country-centerpiece.webp.asset.json';
-import { addCartItem, bundles, cartTotal, countdownParts, money, secondsToMidnight, STRIPE_CHECKOUT_URL, type CartItem, type Color } from '../lib/store';
+import { addCartItem, bundles, cartTotal, countdownParts, money, secondsToMidnight, STRIPE_CHECKOUT_URL, colors, type CartItem, type Color } from '../lib/store';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -28,6 +28,19 @@ const photos = [
   { ...centerpiece, alt: 'Cowboy hat bowl filled with nuts, cheese and crackers' },
   { ...dip, alt: 'Sharing chips and dip around the cowboy hat bowl' },
 ];
+type Photo = { url: string; alt: string; asset_id?: string };
+// Photos per color. To add photos for a color, import them like the ones above and list them here,
+// e.g. 'Pure Blue': [{ ...blueFront, alt: 'Pure Blue cowboy hat bowl' }, ...].
+// A color with an empty list shows the default photos.
+const colorPhotos: Record<Color, Photo[]> = {
+  'Pure White': [],
+  'Brown with Spots': [],
+  'Pure Blue': [],
+  'Blue with Spots': [],
+  'Pink with Spots': [],
+  'Pure Brown': [],
+  'Pure Pink': [],
+};
 const detailItems = [
   ['What’s included', 'One ceramic cowboy hat bowl in your chosen color per hat ordered. Fill the crown with salsa or dip, and the brim with chips, nuts or candy. Food not included.'],
   ['How to use it', 'Fill the crown with your favorite dip. Arrange snacks around the brim, then set it in the middle of the table and let everyone dig in.'],
@@ -38,7 +51,7 @@ const detailItems = [
 const faqItems = [
   ['What is it made of?', 'Glazed ceramic, with a smooth finish and a whole lot of country character.'],
   ['What can I put in it?', 'Salsa, queso or dip in the crown. Chips, nuts, candy or your favorite snacks around the brim. It’s lovely for salad, too.'],
-  ['Which colors are available?', 'Choose Silver or Brass. The supplied lifestyle photos show the bowl in orange; photos of the available finishes are coming soon.'],
+  ['Which colors are available?', 'Choose Pure White, Brown with Spots, Pure Blue, Blue with Spots, Pink with Spots, Pure Brown or Pure Pink. Photos of each color are coming soon.'],
   ['Is it a good gift?', 'Absolutely. For birthdays, anniversaries, holidays or the friend who loves to host, it’s a gift that brings everyone to the table.'],
   ['When will my order arrive?', 'In up to 48 hours. Shipping is free, and we’ll email you tracking so you can follow your order.'],
 ];
@@ -70,7 +83,7 @@ function Drawer({ open, onOpenChange, title, children }: { open: boolean; onOpen
 function Storefront() {
   const hydrated = useHydrated();
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [color, setColor] = useState<Color>('Silver');
+  const [color, setColor] = useState<Color>('Pure White');
   const [bundleIndex, setBundleIndex] = useState(0);
   const selected = bundles[bundleIndex] ?? bundles[0];
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -84,7 +97,8 @@ function Storefront() {
   const [search, setSearch] = useState('');
   const [buyVisible, setBuyVisible] = useState(true);
   const buyRef = useRef<HTMLDivElement>(null);
-  const activePhoto = photos[photoIndex] ?? photos[0]!;
+  const shownPhotos: Photo[] = colorPhotos[color].length ? colorPhotos[color] : photos;
+  const activePhoto = shownPhotos[photoIndex] ?? shownPhotos[0]!;
   const parts = remaining === null ? ['--', '--', '--'] : countdownParts(remaining);
   const clockText = `${parts[0]}h ${parts[1]}m ${parts[2]}s`;
   const itemCount = cart.reduce((count, item) => count + item.bundleCount * item.quantity, 0);
@@ -117,8 +131,9 @@ function Storefront() {
     </header>
     <main id="top">
       <section className="product-section" aria-label="Shop Cowboy Hat Serving Bowl">
-        <div className="gallery"><div className="main-photo-wrap"><img className="main-photo" src={activePhoto.url} alt={activePhoto.alt} width={860} height={860} fetchPriority="high" /><span className="photo-counter">{photoIndex + 1} / 4</span><button className="gallery-next" onClick={() => setPhotoIndex(i => (i + 1) % photos.length)} aria-label="Next product photo"><ChevronDown size={20} /></button></div>
-          <div className="thumbnails">{photos.map((photo, i) => <button key={photo.asset_id} aria-label={`View product photo ${i + 1}`} aria-pressed={i === photoIndex} className={`thumbnail ${i === photoIndex ? 'selected' : ''}`} onClick={() => setPhotoIndex(i)}><img src={photo.url} alt={photo.alt} width={100} height={100} loading="lazy" /></button>)}</div>
+        <div className="gallery"><div className="main-photo-wrap"><img className="main-photo" src={activePhoto.url} alt={activePhoto.alt} width={860} height={860} fetchPriority="high" /><span className="photo-counter">{photoIndex + 1} / {shownPhotos.length}</span><button className="gallery-next" onClick={() => setPhotoIndex(i => (i + 1) % shownPhotos.length)} aria-label="Next product photo"><ChevronDown size={20} /></button></div>
+          <div className="thumbnails">{shownPhotos.map((photo, i) => <button key={photo.asset_id ?? photo.url} aria-label={`View product photo ${i + 1}`} aria-pressed={i === photoIndex} className={`thumbnail ${i === photoIndex ? 'selected' : ''}`} onClick={() => setPhotoIndex(i)}><img src={photo.url} alt={photo.alt} width={100} height={100} loading="lazy" /></button>)}</div>
+          <fieldset className="color-picker"><legend>Color: <span>{color}</span></legend><div className="swatches">{colors.map(c => <button key={c.name} type="button" aria-label={`Select ${c.name}`} title={c.name} aria-pressed={c.name === color} className={`swatch ${c.name === color ? 'selected' : ''}`} style={{ background: c.swatch }} onClick={() => { setColor(c.name); setPhotoIndex(0); }}>{c.name === color && <Check size={18} className="swatch-check" />}</button>)}</div></fieldset>
         </div>
         <div id="buy-box" ref={buyRef} className="buy-box">
           <p className="eyebrow">MADE FOR COUNTRY TABLES</p>
@@ -127,7 +142,7 @@ function Storefront() {
           <p className="product-intro">A little western charm. A whole lot of good company.</p>
           <div className="price-row"><strong>$97.00</strong><del>$129.00</del><span className="save-badge">Save 25%</span></div>
           <div className="feature-chips"><span><Sparkles size={16} />Glazed ceramic</span><span><Utensils size={16} />Holds chips and salsa</span><span><Palette size={16} />Pick your color</span><span><Truck size={16} />Arrives in 48 hours</span></div>
-          <fieldset className="color-picker"><legend>Color: <span>{color}</span></legend><div className="swatches">{(['Silver', 'Brass'] as Color[]).map(c => <button key={c} type="button" aria-label={`Select ${c}`} aria-pressed={c === color} className={`swatch swatch-${c.toLowerCase()} ${c === color ? 'selected' : ''}`} onClick={() => setColor(c)}>{c === color && <Check size={18} />}</button>)}</div><p className="photo-note">Lifestyle photos show the bowl in orange.</p></fieldset>
+          
           <fieldset className="bundle-picker"><legend>Choose your bundle</legend><div className="bundle-list">{bundles.map((bundle, i) => <label key={bundle.count} className={`bundle-card ${bundleIndex === i ? 'selected' : ''}`}><input type="radio" name="bundle" value={bundle.count} checked={bundleIndex === i} onChange={() => setBundleIndex(i)} /><span className="radio-circle" /><span className="bundle-copy"><strong>{bundle.name}</strong><span>{bundle.subtitle}</span><span className="bundle-savings">Save {money(bundle.save)}</span></span><span className="bundle-price"><strong>{money(bundle.price)}</strong><del>{money(bundle.compare)}</del></span>{bundle.tag && <span className="bundle-tag">{bundle.tag}</span>}</label>)}</div></fieldset>
           <button className="button primary add-button" onClick={addToCart}><ShoppingBag size={19} />Add to cart · {money(selected.price)}<ArrowRight size={18} /></button>
           <div className="trust-row"><span><Truck size={17} />Tracked shipping</span><span><LockKeyhole size={17} />Secure checkout</span><span><CreditCard size={17} />Major cards accepted</span></div>

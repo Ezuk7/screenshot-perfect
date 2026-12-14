@@ -24,12 +24,12 @@ describe('bundle prices and selected cart options', () => {
     expect((bundle?.compare ?? 0) - (bundle?.price ?? 0)).toBe(save);
   });
   it('keeps color and bundle separate, and combines matching selections', () => {
-    let items = addCartItem([], 'Silver', bundles[1]);
-    items = addCartItem(items, 'Brass', bundles[2]);
-    items = addCartItem(items, 'Silver', bundles[1]);
+    let items = addCartItem([], 'Pure White', bundles[1]);
+    items = addCartItem(items, 'Pure Blue', bundles[2]);
+    items = addCartItem(items, 'Pure White', bundles[1]);
     expect(items).toEqual([
-      { color: 'Silver', bundleCount: 2, price: 179, quantity: 2 },
-      { color: 'Brass', bundleCount: 3, price: 259, quantity: 1 },
+      { color: 'Pure White', bundleCount: 2, price: 179, quantity: 2 },
+      { color: 'Pure Blue', bundleCount: 3, price: 259, quantity: 1 },
     ]);
     expect(cartTotal(items)).toBe(617);
   });
